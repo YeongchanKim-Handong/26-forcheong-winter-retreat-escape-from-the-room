@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>중앙 보안 통제 시스템 v5.3</title>
+    <style>
+        :root {
+            --point-color: #00ffcc; 
+            --bg-color: #0d1117;
+            --box-bg: #161b22;
+            --warning-color: #f1c40f;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: #c9d1d9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Pretendard', -apple-system, sans-serif;
+        }
+
+        .system-container {
+            width: 480px; /* 지문이 길어 가로폭을 조금 더 넓혔습니다 */
+            padding: 30px;
+            background: var(--box-bg);
+            border: 1px solid #30363d;
+            border-top: 4px solid var(--point-color);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+            border-radius: 4px;
+            min-height: 550px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .system-title {
+            font-size: 0.75rem;
+            color: var(--point-color);
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        .riddle-text {
+            background: #000;
+            padding: 20px;
+            font-size: 0.95rem;
+            line-height: 1.8;
+            margin-bottom: 25px;
+            border-left: 3px solid var(--point-color);
+            color: #c9d1d9;
+            min-height: 150px;
+            word-break: keep-all;
+        }
+
+        #display {
+            background: #000;
+            color: #fff;
+            font-size: 3rem;
+            text-align: center;
+            padding: 10px;
+            margin-bottom: 25px;
+            border: 1px solid #30363d;
+            letter-spacing: 15px;
+        }
+
+        .keypad {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+        }
+
+        button {
+            background: #21262d; border: 1px solid #30363d; color: #c9d1d9;
+            padding: 18px; font-size: 1.2rem; cursor: pointer; border-radius: 4px;
+        }
+
+        button:active { background: var(--point-color); color: #000; }
+        .enter-btn { background: #238636; color: white; border: none; }
+        .clear-btn { color: #f85149; }
+
+        .screen-content { display: none; text-align: center; flex-grow: 1; }
+        .active { display: flex !important; flex-direction: column; }
+
+        .result-box {
+            background: #000; padding: 25px 15px;
+            border: 1px dashed var(--point-color); margin: 20px 0;
+        }
+
+        .result-code { font-size: 1.3rem; color: #fff; font-weight: bold; line-height: 1.6; }
+        
+        .footer-note { font-size: 0.85rem; color: #8b949e; margin-top: 10px; }
+
+        .next-btn {
+            width: 100%; background: var(--point-color); color: #000;
+            padding: 15px; font-weight: bold; margin-top: auto;
+            border: none; cursor: pointer; border-radius: 4px;
+        }
+
+        #final-screen { text-align: left; }
+        .final-msg {
+            font-size: 1.2rem; line-height: 1.8; color: #fff;
+            padding: 25px; background: rgba(0,255,204,0.05);
+            border: 1px solid var(--point-color); border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="system-container">
+        <div class="system-title" id="status-bar">▼ 보안 통제 센터 : 1단계 인증 중</div>
+
+        <div id="input-screen" class="screen-content active">
+            <div class="riddle-text" id="riddle-display">
+                성경 속 여인은 자신의 전부와도 같았던 300 데나리온을 잃어버렸습니다.<br>
+                <strong>300데나리온을 찾을 수 있게 도와주세요.</strong>
+            </div>
+            <div id="display">____</div>
+            <div class="keypad">
+                <button onclick="press(1)">1</button><button onclick="press(2)">2</button><button onclick="press(3)">3</button>
+                <button onclick="press(4)">4</button><button onclick="press(5)">5</button><button onclick="press(6)">6</button>
+                <button onclick="press(7)">7</button><button onclick="press(8)">8</button><button onclick="press(9)">9</button>
+                <button class="clear-btn" onclick="clearDisplay()">취소</button><button onclick="press(0)">0</button>
+                <button class="enter-btn" onclick="checkAnswer()">확인</button>
+            </div>
+        </div>
+
+        <div id="result-screen" class="screen-content">
+            <div style="color: #238636; font-weight: bold;">[ 인증 성공 ]</div>
+            <div class="result-box">
+                <div class="result-code" id="phrase-display"></div>
+            </div>
+            <div class="footer-note" id="result-footer"></div>
+            <button class="next-btn" onclick="goNextQuestion()">다음 단계로 이동</button>
+        </div>
+
+        <div id="final-screen" class="screen-content">
+            <div style="color: var(--warning-color); font-weight: bold; margin-bottom: 20px;">[ 최종 미션 하달 ]</div>
+            <div class="final-msg">
+                여인은 드디어 예수님을 만났습니다. 준비한 것을 예수님께 드리려는데 여인이 말했습니다.<br><br>
+                <strong>“엇 내가 드리려던 것이 뭐였지?”</strong><br><br>
+                여인이 준비한 것이 무엇인지 찾아주세요.
+            </div>
+            <div style="margin-top: 30px; font-size: 0.8rem; color: #8b949e; text-align: center;">
+                --- 시스템 종료 (데이터 복구 완료) ---
+            </div>
+        </div>
+    </div>
+
+<script>
+    let currentStep = 1;
+    let inputCode = "";
+    
+    const steps = {
+        1: { 
+            title: "1단계 인증 중", 
+            password: "2915", 
+            phrase: "\"다 찾았다~!\"", 
+            riddle: "성경 속 여인은 자신의 전부와도 같았던 300 데나리온을 잃어버렸습니다.<br><strong>300데나리온을 찾을 수 있게 도와주세요.</strong>", 
+            footer: "위 암구호를 진행자에게 말하세요." 
+        },
+        2: { 
+            title: "2단계 인증 중", 
+            password: "8742", 
+            phrase: "\"은혜로다\"", 
+            riddle: "여러분이 도와주신 덕분에 여인은 300데나리온을 찾을 수 있었습니다. 하지만 여인은 예수님께 가는길에 수많은 재앙을 만났습니다. 재앙을 바로잡을 수 있게 도와주세요.", 
+            footer: "위 암구호를 진행자에게 말하세요." 
+        },
+        3: { 
+            title: "3단계 인증 중", 
+            password: "4815", 
+            phrase: "\"영화포스터를 확인하시오\"", 
+            riddle: "재앙을 피해 도망쳐온 한 여인이 향유를 사기 위해 상점에 들렀습니다. 향유의 가격은 305데나리온이었으나, 여인은 돈이 조금 부족했습니다.<br>이를 본 상점 주인은 구멍이 뚫린 책갈피 하나를 건네며 다음과 같은 제안을 합니다.<br>\"이 구멍 뚫린 갈피의 사용방법을 알려준다면, 향유 값을 300데나리온으로 깎아주겠소.\"<br>여인이 무사히 향유를 구매할 수 있도록 도와주세요.", 
+            footer: "위 지시사항을 확인하십시오." 
+        },
+        4: { 
+            title: "4단계 인증 중", 
+            password: "7689", 
+            phrase: "십계명 중 첫 번째 계명을 함께 얘기하세요<br><span style='color:#00ffcc; font-size:1rem; display:block; margin-top:10px;'></span>", 
+            riddle: "여인은 예수님이 영화관에 계신다는 소문을 듣고 그곳으로 향했습니다. 영화관 벽면에는 상영 중인 열 개의 영화 중 단 4개의 포스터만이 붙어 있었습니다. 포스터에서 예수님의 메시지를 찾아보세요.", 
+            footer: "위 계명을 진행자에게 말하세요." 
+        }
+    };
+
+    function press(num) {
+        if (inputCode.length < 4) {
+            inputCode += num;
+            document.getElementById('display').innerText = inputCode.padEnd(4, "_");
+        }
+    }
+
+    function clearDisplay() {
+        inputCode = "";
+        document.getElementById('display').innerText = "____";
+    }
+
+    function checkAnswer() {
+        const config = steps[currentStep];
+        if (inputCode === config.password) {
+            document.getElementById('input-screen').classList.remove('active');
+            document.getElementById('result-screen').classList.add('active');
+            document.getElementById('phrase-display').innerHTML = config.phrase;
+            document.getElementById('result-footer').innerText = config.footer;
+        } else {
+            document.getElementById('display').style.color = "#f85149";
+            setTimeout(() => { document.getElementById('display').style.color = "#fff"; clearDisplay(); }, 500);
+        }
+    }
+
+    function goNextQuestion() {
+        currentStep++;
+        if (currentStep > 4) {
+            document.getElementById('result-screen').classList.remove('active');
+            document.getElementById('final-screen').classList.add('active');
+            document.getElementById('status-bar').innerText = "▼ 보안 통제 센터 : 최종 승인 완료";
+            document.getElementById('status-bar').style.color = "var(--warning-color)";
+        } else {
+            inputCode = "";
+            const config = steps[currentStep];
+            document.getElementById('status-bar').innerText = "▼ 보안 통제 센터 : " + config.title;
+            document.getElementById('riddle-display').innerHTML = config.riddle;
+            document.getElementById('display').innerText = "____";
+            document.getElementById('result-screen').classList.remove('active');
+            document.getElementById('input-screen').classList.add('active');
+        }
+    }
+</script>
+</body>
+</html>
